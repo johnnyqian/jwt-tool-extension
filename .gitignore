@@ -1,0 +1,12 @@
+# Packaged builds
+dist/
+*.zip
+
+# Test / temp files
+__test*
+
+# OS
+.DS_Store
+
+# Dependencies
+node_modules/
