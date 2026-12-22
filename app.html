@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JWT Studio</title>
+  <script src="lib/i18n.js"></script>
   <script src="lib/theme.js"></script>
   <link rel="stylesheet" href="app.css" />
 </head>
@@ -13,18 +14,34 @@
       <div class="logo">JWT</div>
       <div class="brand-text">
         <h1>JWT Studio</h1>
-        <p>Decode, encode and verify JSON Web Tokens (JWT)</p>
+        <p data-i18n="app.tagline">Decode, encode and verify JSON Web Tokens (JWT)</p>
       </div>
     </div>
     <div class="topbar-right">
       <nav class="tabs" role="tablist">
-        <button class="tab active" role="tab" data-tab="decode">Decode</button>
-        <button class="tab" role="tab" data-tab="encode">Encode</button>
-        <button class="tab" role="tab" data-tab="verify">Verify</button>
-        <button class="tab" role="tab" data-tab="sts">STS</button>
-        <button class="tab" role="tab" data-tab="keys">Keys</button>
-        <button class="tab" role="tab" data-tab="history">History</button>
+        <button class="tab active" role="tab" data-tab="decode" data-i18n="nav.decode">Decode</button>
+        <button class="tab" role="tab" data-tab="encode" data-i18n="nav.encode">Encode</button>
+        <button class="tab" role="tab" data-tab="verify" data-i18n="nav.verify">Verify</button>
+        <button class="tab" role="tab" data-tab="sts" data-i18n="nav.sts">STS</button>
+        <button class="tab" role="tab" data-tab="keys" data-i18n="nav.keys">Keys</button>
+        <button class="tab" role="tab" data-tab="history" data-i18n="nav.history">History</button>
       </nav>
+      <div class="lang-switch" id="lang-switch">
+        <button class="theme-toggle lang-toggle" id="lang-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" aria-label="Language" title="Language" data-i18n-aria-label="topbar.language" data-i18n-title="topbar.language">
+          <svg class="lang-icon lang-icon-zh" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="8" width="14" height="8" rx="1.5"></rect>
+            <path d="M12 4v16"></path>
+          </svg>
+          <svg class="lang-icon lang-icon-en" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 19 12 5l6 14"></path>
+            <path d="M8.6 14.2h6.8"></path>
+          </svg>
+        </button>
+        <div class="lang-menu is-hidden" id="lang-menu" role="menu" aria-labelledby="lang-toggle">
+          <button class="lang-item" type="button" role="menuitemradio" aria-checked="true" data-lang="en">English</button>
+          <button class="lang-item" type="button" role="menuitemradio" aria-checked="false" data-lang="zh">中文</button>
+        </div>
+      </div>
       <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">
         <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="4"></circle>
@@ -39,7 +56,7 @@
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
         </svg>
       </a>
-      <button class="icon-btn" id="about-open" aria-label="About" title="About">
+      <button class="icon-btn" id="about-open" aria-label="About" title="About" data-i18n-aria-label="topbar.about" data-i18n-title="topbar.about">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"></circle>
           <line x1="12" y1="11" x2="12" y2="16"></line>
@@ -55,16 +72,16 @@
     <section class="panel active" id="panel-decode">
       <div class="card">
         <div class="card-head">
-          <h2>Encoded Token <span class="verify-pill is-hidden" id="decode-verify"></span></h2>
+          <h2><span data-i18n="decode.encodedToken">Encoded Token</span> <span class="verify-pill is-hidden" id="decode-verify"></span></h2>
           <div class="row-actions">
-            <button class="btn ghost sm" id="decode-sample">Sample</button>
-            <button class="btn ghost sm" id="decode-clear">Clear</button>
-            <button class="btn ghost sm" id="decode-paste">Paste</button>
+            <button class="btn ghost sm" id="decode-sample" data-i18n="decode.sample">Sample</button>
+            <button class="btn ghost sm" id="decode-clear" data-i18n="decode.clear">Clear</button>
+            <button class="btn ghost sm" id="decode-paste" data-i18n="decode.paste">Paste</button>
           </div>
         </div>
         <div class="token-input">
           <div class="token-highlight" id="decode-highlight" aria-hidden="true"></div>
-          <textarea id="decode-input" spellcheck="false" placeholder="Paste a JWT here. It is decoded locally in your browser - nothing is sent to any server."></textarea>
+          <textarea id="decode-input" spellcheck="false" placeholder="Paste a JWT here. It is decoded locally in your browser - nothing is sent to any server." data-i18n-placeholder="decode.placeholder"></textarea>
         </div>
         <div class="status" id="decode-status"></div>
       </div>
@@ -72,10 +89,10 @@
       <div class="grid">
         <div class="card">
           <div class="card-head">
-            <h2>Header <span class="pill" id="header-alg"></span></h2>
+            <h2><span data-i18n="decode.header">Header</span> <span class="pill" id="header-alg"></span></h2>
             <div class="row-actions">
-              <button class="btn ghost sm" id="header-desc-toggle" aria-expanded="false" aria-controls="header-claims" title="Show claim descriptions">Claims</button>
-              <button class="btn ghost sm copy-btn" data-copy-target="header-json">Copy</button>
+              <button class="btn ghost sm" id="header-desc-toggle" aria-expanded="false" aria-controls="header-claims" title="Show claim descriptions" data-i18n-title="decode.claimsTitle" data-i18n="decode.claims">Claims</button>
+              <button class="btn ghost sm copy-btn" data-copy-target="header-json" data-i18n="decode.copy">Copy</button>
             </div>
           </div>
           <pre class="code" id="header-json"></pre>
@@ -84,10 +101,10 @@
 
         <div class="card">
           <div class="card-head">
-            <h2>Payload</h2>
+            <h2 data-i18n="decode.payload">Payload</h2>
             <div class="row-actions">
-              <button class="btn ghost sm" id="payload-desc-toggle" aria-expanded="false" aria-controls="payload-claims" title="Show claim descriptions">Claims</button>
-              <button class="btn ghost sm copy-btn" data-copy-target="payload-json">Copy</button>
+              <button class="btn ghost sm" id="payload-desc-toggle" aria-expanded="false" aria-controls="payload-claims" title="Show claim descriptions" data-i18n-title="decode.claimsTitle" data-i18n="decode.claims">Claims</button>
+              <button class="btn ghost sm copy-btn" data-copy-target="payload-json" data-i18n="decode.copy">Copy</button>
             </div>
           </div>
           <pre class="code" id="payload-json"></pre>
@@ -97,8 +114,8 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>Signature</h2>
-          <button class="btn ghost sm copy-btn" data-copy-target="signature-out">Copy</button>
+          <h2 data-i18n="decode.signature">Signature</h2>
+          <button class="btn ghost sm copy-btn" data-copy-target="signature-out" data-i18n="decode.copy">Copy</button>
         </div>
         <pre class="code sig" id="signature-out"></pre>
       </div>
@@ -108,22 +125,22 @@
     <section class="panel" id="panel-encode">
       <div class="grid">
         <div class="card">
-          <div class="card-head"><h2>Header</h2></div>
+          <div class="card-head"><h2 data-i18n="encode.header">Header</h2></div>
           <textarea id="encode-header" class="json-input" spellcheck="false"></textarea>
         </div>
         <div class="card">
           <div class="card-head">
-            <h2>Payload</h2>
-            <button class="btn ghost sm" id="encode-sample">Load sample</button>
+            <h2 data-i18n="encode.payload">Payload</h2>
+            <button class="btn ghost sm" id="encode-sample" data-i18n="encode.loadSample">Load sample</button>
           </div>
           <textarea id="encode-payload" class="json-input" spellcheck="false"></textarea>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head"><h2>Signing</h2></div>
+        <div class="card-head"><h2 data-i18n="encode.signing">Signing</h2></div>
         <div class="form-grid">
-          <label>Algorithm
+          <label><span data-i18n="encode.algorithm">Algorithm</span>
             <select id="encode-alg">
               <option>HS256</option>
               <option>HS384</option>
@@ -141,20 +158,20 @@
               <option>none</option>
             </select>
           </label>
-          <label class="full">Secret / Key
-            <textarea id="encode-key" spellcheck="false" placeholder="HS*: text secret.  RS/PS/ES/EdDSA*: PEM private key."></textarea>
+          <label class="full"><span data-i18n="encode.secretKey">Secret / Key</span>
+            <textarea id="encode-key" spellcheck="false" placeholder="HS*: text secret.  RS/PS/ES/EdDSA*: PEM private key." data-i18n-placeholder="encode.keyPlaceholder"></textarea>
           </label>
         </div>
         <div class="row-actions end">
           <span class="status" id="encode-status"></span>
-          <button class="btn" id="encode-run">Sign &amp; Generate</button>
+          <button class="btn" id="encode-run" data-i18n="encode.run">Sign &amp; Generate</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>Generated Token</h2>
-          <button class="btn ghost sm copy-btn" data-copy-target="encode-output">Copy</button>
+          <h2 data-i18n="encode.generatedToken">Generated Token</h2>
+          <button class="btn ghost sm copy-btn" data-copy-target="encode-output" data-i18n="encode.copy">Copy</button>
         </div>
         <pre class="code token" id="encode-output"></pre>
       </div>
@@ -164,40 +181,40 @@
     <section class="panel" id="panel-verify">
       <div class="card">
         <div class="card-head">
-          <h2>Encoded Token</h2>
+          <h2 data-i18n="verify.encodedToken">Encoded Token</h2>
           <div class="row-actions">
-            <button class="btn ghost sm" id="verify-use-decode">Use token from Decode</button>
-            <button class="btn ghost sm" id="verify-paste">Paste</button>
+            <button class="btn ghost sm" id="verify-use-decode" data-i18n="verify.useFromDecode">Use token from Decode</button>
+            <button class="btn ghost sm" id="verify-paste" data-i18n="verify.paste">Paste</button>
           </div>
         </div>
         <div class="token-input">
           <div class="token-highlight" id="verify-highlight" aria-hidden="true"></div>
-          <textarea id="verify-token" spellcheck="false" placeholder="Paste the JWT you want to verify."></textarea>
+          <textarea id="verify-token" spellcheck="false" placeholder="Paste the JWT you want to verify." data-i18n-placeholder="verify.tokenPlaceholder"></textarea>
         </div>
       </div>
       <div class="card">
         <div class="card-head">
-          <h2>Header <span class="pill" id="verify-header-alg"></span></h2>
-          <button class="btn ghost sm copy-btn" data-copy-target="verify-header-json">Copy</button>
+          <h2><span data-i18n="verify.header">Header</span> <span class="pill" id="verify-header-alg"></span></h2>
+          <button class="btn ghost sm copy-btn" data-copy-target="verify-header-json" data-i18n="verify.copy">Copy</button>
         </div>
         <pre class="code" id="verify-header-json"></pre>
       </div>
       <div class="card">
         <div class="card-head">
-          <h2>Secret / Public Key</h2>
+          <h2 data-i18n="verify.secretPublicKey">Secret / Public Key</h2>
           <div class="row-actions">
-            <button class="btn ghost sm is-hidden" id="verify-auto-fetch" type="button" title="Fetch the signing key for this token's kid from STS">Auto Fetch</button>
-            <button class="btn ghost sm" id="verify-from-sts">From STS</button>
+            <button class="btn ghost sm is-hidden" id="verify-auto-fetch" type="button" title="Fetch the signing key for this token's kid from STS" data-i18n-title="verify.autoFetchTitle" data-i18n="verify.autoFetch">Auto Fetch</button>
+            <button class="btn ghost sm" id="verify-from-sts" data-i18n="verify.fromSts">From STS</button>
           </div>
         </div>
-        <textarea id="verify-key" spellcheck="false" placeholder="HS*: text secret.  RS/PS/ES/EdDSA*: PEM public key."></textarea>
+        <textarea id="verify-key" spellcheck="false" placeholder="HS*: text secret.  RS/PS/ES/EdDSA*: PEM public key." data-i18n-placeholder="verify.keyPlaceholder"></textarea>
         <div class="row-actions end">
           <span class="status" id="verify-status"></span>
-          <button class="btn" id="verify-run">Verify signature</button>
+          <button class="btn" id="verify-run" data-i18n="verify.run">Verify signature</button>
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>Result</h2></div>
+        <div class="card-head"><h2 data-i18n="verify.result">Result</h2></div>
         <pre class="code" id="verify-output"></pre>
       </div>
     </section>
@@ -206,11 +223,11 @@
     <section class="panel" id="panel-history">
       <div class="card">
         <div class="card-head">
-          <h2>Recent tokens</h2>
+          <h2 data-i18n="history.recent">Recent tokens</h2>
           <div class="row-actions">
-            <input type="search" id="history-search" class="history-search" placeholder="Search tokens…" spellcheck="false" />
-            <button class="btn ghost sm" id="history-export">Export</button>
-            <button class="btn ghost sm" id="history-clear">Delete All</button>
+            <input type="search" id="history-search" class="history-search" placeholder="Search tokens…" data-i18n-placeholder="history.searchPlaceholder" spellcheck="false" />
+            <button class="btn ghost sm" id="history-export" data-i18n="history.export">Export</button>
+            <button class="btn ghost sm" id="history-clear" data-i18n="history.deleteAll">Delete All</button>
           </div>
         </div>
         <div id="history-list" class="history-list"></div>
@@ -221,10 +238,10 @@
     <section class="panel" id="panel-sts">
       <div class="card">
         <div class="card-head">
-          <h2>STS endpoints</h2>
-          <button class="btn ghost sm" id="sts-add-open">Add endpoint</button>
+          <h2 data-i18n="sts.title">STS endpoints</h2>
+          <button class="btn ghost sm" id="sts-add-open" data-i18n="sts.addEndpoint">Add endpoint</button>
         </div>
-        <p class="sts-hint">OpenID Connect discovery documents (.well-known/openid-configuration) for Security Token Services. Expand an endpoint to view its metadata and signing keys.</p>
+        <p class="sts-hint" data-i18n="sts.hint">OpenID Connect discovery documents (.well-known/openid-configuration) for Security Token Services. Expand an endpoint to view its metadata and signing keys.</p>
         <div id="sts-list" class="sts-list"></div>
       </div>
     </section>
@@ -233,13 +250,13 @@
     <section class="panel" id="panel-keys">
       <div class="card">
         <div class="card-head">
-          <h2>Key management</h2>
+          <h2 data-i18n="keys.title">Key management</h2>
           <div class="row-actions">
-            <button class="btn ghost sm" id="key-import-open">Import</button>
-            <button class="btn sm" id="key-generate-open">Generate</button>
+            <button class="btn ghost sm" id="key-import-open" data-i18n="keys.import">Import</button>
+            <button class="btn sm" id="key-generate-open" data-i18n="keys.generate">Generate</button>
           </div>
         </div>
-        <p class="sts-hint">Generate or import keys for signing (Encode) and verifying (Verify). Keys are stored locally in your browser.</p>
+        <p class="sts-hint" data-i18n="keys.hint">Generate or import keys for signing (Encode) and verifying (Verify). Keys are stored locally in your browser.</p>
         <div id="keys-store" class="keys-store"></div>
       </div>
     </section>
@@ -251,8 +268,8 @@
   <div class="modal-overlay is-hidden" id="about-modal">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
       <div class="modal-head">
-        <h2 id="about-title">About</h2>
-        <button class="modal-close" id="about-close" aria-label="Close">&times;</button>
+        <h2 id="about-title" data-i18n="about.title">About</h2>
+        <button class="modal-close" id="about-close" aria-label="Close" data-i18n-aria-label="common.close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="about-brand">
@@ -260,11 +277,11 @@
             <div class="logo">JWT</div>
             <div>
               <div class="about-name">JWT Studio</div>
-              <div class="about-version" id="about-version">v1.0.0</div>
+              <div class="about-version" id="about-version">v1.1.0</div>
             </div>
           </div>
         </div>
-        <p class="about-desc">Decode, encode and verify JSON Web Tokens (JWT).</p>
+        <p class="about-desc" data-i18n="about.desc">Decode, encode and verify JSON Web Tokens (JWT).</p>
         <div class="about-links">
           <a class="about-link" href="https://johnnyqian.net" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -281,20 +298,20 @@
   <div class="modal-overlay is-hidden" id="sts-modal">
     <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="sts-modal-title">
       <div class="modal-head">
-        <h2 id="sts-modal-title">Add STS endpoint</h2>
-        <button class="modal-close" id="sts-modal-close" aria-label="Close">&times;</button>
+        <h2 id="sts-modal-title" data-i18n="stsModal.title">Add STS endpoint</h2>
+        <button class="modal-close" id="sts-modal-close" aria-label="Close" data-i18n-aria-label="common.close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="seg" id="sts-cat">
           <button class="seg-btn active" type="button" data-cat="azure">Azure AD</button>
-          <button class="seg-btn" type="button" data-cat="custom">Custom</button>
+          <button class="seg-btn" type="button" data-cat="custom" data-i18n="stsModal.custom">Custom</button>
         </div>
-        <label class="field-label" id="sts-field-label" for="sts-cat-input">Tenant</label>
+        <label class="field-label" id="sts-field-label" for="sts-cat-input" data-i18n="stsModal.tenant">Tenant</label>
         <input type="text" id="sts-cat-input" spellcheck="false" placeholder="common" />
         <div class="sts-preview" id="sts-preview"></div>
         <div class="modal-actions">
-          <button class="btn ghost" id="sts-modal-cancel">Cancel</button>
-          <button class="btn" id="sts-modal-add">Add</button>
+          <button class="btn ghost" id="sts-modal-cancel" data-i18n="stsModal.cancel">Cancel</button>
+          <button class="btn" id="sts-modal-add" data-i18n="stsModal.add">Add</button>
         </div>
       </div>
     </div>
@@ -303,20 +320,20 @@
   <div class="modal-overlay is-hidden" id="keys-modal">
     <div class="modal modal-wide modal-xl" role="dialog" aria-modal="true" aria-labelledby="keys-modal-title">
       <div class="modal-head">
-        <h2 id="keys-modal-title">Signing keys from STS</h2>
-        <button class="modal-close" id="keys-modal-close" aria-label="Close">&times;</button>
+        <h2 id="keys-modal-title" data-i18n="keysModal.title">Signing keys from STS</h2>
+        <button class="modal-close" id="keys-modal-close" aria-label="Close" data-i18n-aria-label="common.close">&times;</button>
       </div>
       <div class="modal-body">
-        <label class="field-label" for="keys-sts-select">STS endpoint</label>
+        <label class="field-label" for="keys-sts-select" data-i18n="keysModal.endpoint">STS endpoint</label>
         <select id="keys-sts-select"></select>
         <div class="status" id="keys-status"></div>
         <div id="keys-list" class="keys-list"></div>
         <div class="keys-pager is-hidden" id="keys-pager">
-          <button class="btn ghost sm" id="keys-prev" aria-label="Previous keys">
+          <button class="btn ghost sm" id="keys-prev" aria-label="Previous keys" data-i18n-aria-label="keysModal.prev">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 6 9 12 15 18"></polyline></svg>
           </button>
           <span class="keys-page-label" id="keys-page"></span>
-          <button class="btn ghost sm" id="keys-next" aria-label="Next keys">
+          <button class="btn ghost sm" id="keys-next" aria-label="Next keys" data-i18n-aria-label="keysModal.next">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
           </button>
         </div>
@@ -327,8 +344,8 @@
   <div class="modal-overlay is-hidden" id="keygen-modal">
     <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="keygen-title">
       <div class="modal-head">
-        <h2 id="keygen-title">Generate key</h2>
-        <button class="modal-close" id="keygen-close" aria-label="Close">&times;</button>
+        <h2 id="keygen-title" data-i18n="keygen.title">Generate key</h2>
+        <button class="modal-close" id="keygen-close" aria-label="Close" data-i18n-aria-label="common.close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="seg" id="keygen-type">
@@ -337,16 +354,16 @@
           <button class="seg-btn" type="button" data-type="oct">HMAC</button>
         </div>
         <div class="form-grid">
-          <label>Name
-            <input type="text" id="keygen-name" placeholder="My signing key" />
+          <label><span data-i18n="keygen.name">Name</span>
+            <input type="text" id="keygen-name" placeholder="My signing key" data-i18n-placeholder="keygen.namePlaceholder" />
           </label>
-          <label>Size / Curve
+          <label><span data-i18n="keygen.size">Size / Curve</span>
             <select id="keygen-size"></select>
           </label>
         </div>
         <div class="modal-actions">
-          <button class="btn ghost" id="keygen-cancel">Cancel</button>
-          <button class="btn" id="keygen-run">Generate</button>
+          <button class="btn ghost" id="keygen-cancel" data-i18n="keygen.cancel">Cancel</button>
+          <button class="btn" id="keygen-run" data-i18n="keygen.generate">Generate</button>
         </div>
         <div class="status" id="keygen-status"></div>
       </div>
@@ -356,15 +373,15 @@
   <div class="modal-overlay is-hidden" id="keyimport-modal">
     <div class="modal modal-wide modal-xl" role="dialog" aria-modal="true" aria-labelledby="keyimport-title">
       <div class="modal-head">
-        <h2 id="keyimport-title">Import key</h2>
-        <button class="modal-close" id="keyimport-close" aria-label="Close">&times;</button>
+        <h2 id="keyimport-title" data-i18n="keyimport.title">Import key</h2>
+        <button class="modal-close" id="keyimport-close" aria-label="Close" data-i18n-aria-label="common.close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="form-grid">
-          <label>Name
-            <input type="text" id="keyimport-name" placeholder="Imported key" />
+          <label><span data-i18n="keyimport.name">Name</span>
+            <input type="text" id="keyimport-name" placeholder="Imported key" data-i18n-placeholder="keyimport.namePlaceholder" />
           </label>
-          <label>Algorithm
+          <label><span data-i18n="keyimport.algorithm">Algorithm</span>
             <select id="keyimport-alg">
               <option>RS256</option><option>RS384</option><option>RS512</option>
               <option>PS256</option><option>PS384</option><option>PS512</option>
@@ -373,11 +390,11 @@
             </select>
           </label>
         </div>
-        <label class="field-label" for="keyimport-data" style="margin-top:14px">PEM, JWK, or HMAC secret</label>
-        <textarea id="keyimport-data" spellcheck="false" placeholder="-----BEGIN PUBLIC KEY----- ...&#10;or a JWK: {&quot;kty&quot;:&quot;RSA&quot;,...}&#10;or a plain HMAC secret"></textarea>
+        <label class="field-label" for="keyimport-data" style="margin-top:14px" data-i18n="keyimport.dataLabel">PEM, JWK, or HMAC secret</label>
+        <textarea id="keyimport-data" spellcheck="false" placeholder="-----BEGIN PUBLIC KEY----- ...&#10;or a JWK: {&quot;kty&quot;:&quot;RSA&quot;,...}&#10;or a plain HMAC secret" data-i18n-placeholder="keyimport.dataPlaceholder"></textarea>
         <div class="modal-actions">
-          <button class="btn ghost" id="keyimport-cancel">Cancel</button>
-          <button class="btn" id="keyimport-run">Import</button>
+          <button class="btn ghost" id="keyimport-cancel" data-i18n="keyimport.cancel">Cancel</button>
+          <button class="btn" id="keyimport-run" data-i18n="keyimport.import">Import</button>
         </div>
         <div class="status" id="keyimport-status"></div>
       </div>

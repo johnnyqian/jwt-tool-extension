@@ -37,4 +37,4 @@ All decoding, signing, verification and key generation happen client-side. Netwo
 
 ## License
 
-MIT — see [LICENSE](LICENSE). © Johnny Qian
+MIT

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "JWT Studio",
-  "version": "1.0.0",
-  "description": "Decode, encode and verify JSON Web Tokens (JWT)",
+  "version": "1.1.0",
+  "description": "Decode, encode and verify JSON Web Tokens (JWT).",
   "permissions": ["storage", "clipboardWrite", "clipboardRead"],
   "optional_host_permissions": ["https://*/*"],
   "background": {

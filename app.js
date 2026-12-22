@@ -4,6 +4,8 @@
 
   const { decodeJwt, signJwt, verifyJwt } = window.JWT;
   const { describe, isTimestampClaim } = window.JWTClaims;
+  const I18N = window.I18N;
+  const t = (key, vars) => I18N.t(key, vars);
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -106,7 +108,7 @@
   function buildKeyRow(k) {
     const row = document.createElement('div');
     row.className = 'sts-key';
-    row.innerHTML = '<span class="sk">' + (k.kid ? escapeHtml(k.kid) : '(no kid)') + '</span>' +
+    row.innerHTML = '<span class="sk">' + (k.kid ? escapeHtml(k.kid) : escapeHtml(t('js.noKid'))) + '</span>' +
       '<span class="sv">' + escapeHtml(keyMeta(k)) + '</span>';
     return row;
   }
@@ -220,8 +222,8 @@
     for (const [name, ms] of units) {
       if (abs >= ms || name === 'second') {
         const val = Math.round(abs / ms);
-        const plural = val === 1 ? '' : 's';
-        return diff >= 0 ? 'in ' + val + ' ' + name + plural : val + ' ' + name + plural + ' ago';
+        const unit = t('time.' + name + (val === 1 ? '' : 'Plural'));
+        return t(diff >= 0 ? 'js.relativeFuture' : 'js.relativePast', { value: val, unit: unit });
       }
     }
     return '';
@@ -239,14 +241,14 @@
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
-      toast('Copied to clipboard', 'ok');
+      toast(t('js.copied'), 'ok');
     } catch (e) {
-      toast('Copy failed', 'error');
+      toast(t('js.copyFailed'), 'error');
     }
   }
 
   function valuePreview(v) {
-    if (Array.isArray(v)) return v.length ? v.join(', ') : '(empty array)';
+    if (Array.isArray(v)) return v.length ? v.join(', ') : t('js.emptyArray');
     if (v && typeof v === 'object') return JSON.stringify(v);
     return String(v);
   }
@@ -356,19 +358,19 @@
     if (!btn) return;
     const kid = decoded && decoded.ok && decoded.header && decoded.header.kid;
     btn.classList.toggle('is-hidden', !kid);
-    if (kid) btn.title = 'Fetch signing key for kid ' + kid + ' from the STS endpoints';
+    if (kid) btn.title = t('js.autoFetchTitleForKid', { kid: kid });
   }
 
   function setVerifyBadgeFromResult(decoded, res) {
     if (!(res && res.ok && res.valid)) {
-      setVerifyBadge('error', 'Signature invalid');
+      setVerifyBadge('error', t('js.signatureInvalidShort'));
       return;
     }
     const now = Math.floor(Date.now() / 1000);
     const p = decoded.payload || {};
-    if (typeof p.exp === 'number' && p.exp < now) { setVerifyBadge('warn', 'Expired'); return; }
-    if (typeof p.nbf === 'number' && p.nbf > now) { setVerifyBadge('warn', 'Not yet valid'); return; }
-    setVerifyBadge('ok', 'Signature valid');
+    if (typeof p.exp === 'number' && p.exp < now) { setVerifyBadge('warn', t('js.expired')); return; }
+    if (typeof p.nbf === 'number' && p.nbf > now) { setVerifyBadge('warn', t('js.notYetValid')); return; }
+    setVerifyBadge('ok', t('js.signatureValidShort'));
   }
 
   async function verifyTokenWithJwk(token, jwk) {
@@ -417,29 +419,29 @@
     try {
       pem = await pemForJwk(jwk);
     } catch (e) {
-      toast('Unable to use key: ' + e.message, 'error');
+      toast(t('js.unableUseKey', { message: e.message }), 'error');
       return;
     }
     verifyKey.value = pem;
     autoResizeField(verifyKey);
-    toast('Key loaded for kid ' + (jwk.kid || ''), 'ok');
+    toast(t('js.keyLoadedForKid', { kid: jwk.kid || '' }), 'ok');
     if (verifyToken.value.trim()) await runVerification();
   }
 
   async function lookupCurrentKid() {
     const token = verifyToken.value.trim();
     const decoded = decodeJwt(token);
-    if (!decoded || !decoded.ok) { toast('Paste a valid token first', 'error'); return; }
+    if (!decoded || !decoded.ok) { toast(t('js.pasteValidTokenFirst'), 'error'); return; }
     const kid = decoded.header && decoded.header.kid;
-    if (!kid) { toast('This token has no kid header', 'error'); return; }
+    if (!kid) { toast(t('js.tokenNoKid'), 'error'); return; }
 
     if (jwksByKid.has(kid)) {
       await applyJwkToVerify(jwksByKid.get(kid));
       return;
     }
     const endpoints = await getStsEndpoints();
-    if (!endpoints.length) { toast('No STS endpoints configured', 'error'); return; }
-    toast('Looking up kid ' + kid + '…', 'ok');
+    if (!endpoints.length) { toast(t('js.noStsEndpoints'), 'error'); return; }
+    toast(t('js.lookingUpKid', { kid: kid }), 'ok');
 
     for (const url of endpoints) {
       try {
@@ -452,7 +454,7 @@
         if (match) { await applyJwkToVerify(match); return; }
       } catch (e) { /* try the next endpoint */ }
     }
-    toast('No signing key with that kid found in the configured STS', 'error');
+    toast(t('js.kidNotFound'), 'error');
   }
 
   function runDecode() {
@@ -471,20 +473,20 @@
 
     headerJson.innerHTML = highlightJson(decoded.header);
     payloadJson.innerHTML = highlightJson(decoded.payload);
-    signatureOut.textContent = decoded.signature || '(none)';
+    signatureOut.textContent = decoded.signature || t('js.none');
     headerAlg.textContent = decoded.algorithm || '';
 
     renderClaims(headerClaims, decoded.header);
     renderClaims(payloadClaims, decoded.payload);
 
     const now = Math.floor(Date.now() / 1000);
-    let msg = 'Valid JWT structure. signature is ' + (decoded.signature ? 'present' : 'missing') + '. Decoded locally.';
+    let msg = t(decoded.signature ? 'js.validStructurePresent' : 'js.validStructureMissing');
     let cls = 'status ok';
     if (typeof decoded.payload.exp === 'number' && decoded.payload.exp < now) {
-      msg = 'Token has EXPIRED (' + fmtTime(decoded.payload.exp) + ').';
+      msg = t('js.tokenExpired', { time: fmtTime(decoded.payload.exp) });
       cls = 'status warn';
     } else if (typeof decoded.payload.nbf === 'number' && decoded.payload.nbf > now) {
-      msg = 'Token is not yet valid (nbf is in the future).';
+      msg = t('js.tokenNotYetValid');
       cls = 'status warn';
     }
     decodeStatus.className = cls;
@@ -528,10 +530,10 @@
     try {
       text = await navigator.clipboard.readText();
     } catch (e) {
-      toast('Clipboard access denied', 'error');
+      toast(t('js.clipboardDenied'), 'error');
       return;
     }
-    if (!text) { toast('Clipboard is empty', 'error'); return; }
+    if (!text) { toast(t('js.clipboardEmpty'), 'error'); return; }
     decodeInput.value = text.trim().replace(/^Bearer\s+/i, '');
     runDecode();
   });
@@ -544,7 +546,7 @@
       const target = document.getElementById(btn.dataset.copyTarget);
       if (!target) return;
       const text = target.textContent || '';
-      if (!text.trim()) { toast('Nothing to copy', 'error'); return; }
+      if (!text.trim()) { toast(t('js.nothingToCopy'), 'error'); return; }
       copyText(text);
     });
   });
@@ -584,15 +586,15 @@
     encodeStatus.textContent = '';
     let header, payload;
     try { header = JSON.parse(encodeHeader.value); }
-    catch (e) { encodeStatus.className = 'status error'; encodeStatus.textContent = 'Header JSON error: ' + e.message; return; }
+    catch (e) { encodeStatus.className = 'status error'; encodeStatus.textContent = t('js.headerJsonError', { message: e.message }); return; }
     try { payload = JSON.parse(encodePayload.value); }
-    catch (e) { encodeStatus.className = 'status error'; encodeStatus.textContent = 'Payload JSON error: ' + e.message; return; }
+    catch (e) { encodeStatus.className = 'status error'; encodeStatus.textContent = t('js.payloadJsonError', { message: e.message }); return; }
 
     header.alg = encodeAlg.value;
     const key = encodeKey.value;
     if (header.alg !== 'none' && !key) {
       encodeStatus.className = 'status error';
-      encodeStatus.textContent = 'Provide a secret/key for ' + header.alg + '.';
+      encodeStatus.textContent = t('js.provideKeyFor', { alg: header.alg });
       return;
     }
 
@@ -600,11 +602,11 @@
       const token = await signJwt(header, payload, key);
       encodeOutput.textContent = token;
       encodeStatus.className = 'status ok';
-      encodeStatus.textContent = 'Token generated with ' + header.alg + '.';
+      encodeStatus.textContent = t('js.tokenGenerated', { alg: header.alg });
       addHistory(token);
     } catch (e) {
       encodeStatus.className = 'status error';
-      encodeStatus.textContent = 'Signing failed: ' + e.message;
+      encodeStatus.textContent = t('js.signingFailed', { message: e.message });
     }
   });
 
@@ -643,7 +645,7 @@
   $('#verify-use-decode').addEventListener('click', () => {
     verifyToken.value = decodeInput.value.trim();
     if (!verifyToken.value) {
-      toast('No token in Decode tab', 'error');
+      toast(t('js.noTokenInDecode'), 'error');
     } else {
       syncVerifyToken();
     }
@@ -654,10 +656,10 @@
     try {
       text = await navigator.clipboard.readText();
     } catch (e) {
-      toast('Clipboard access denied', 'error');
+      toast(t('js.clipboardDenied'), 'error');
       return;
     }
-    if (!text) { toast('Clipboard is empty', 'error'); return; }
+    if (!text) { toast(t('js.clipboardEmpty'), 'error'); return; }
     verifyToken.value = text.trim().replace(/^Bearer\s+/i, '');
     syncVerifyToken();
   });
@@ -668,21 +670,21 @@
     if (!token) {
       verifyOutput.textContent = '';
       verifyStatus.className = 'status error';
-      verifyStatus.textContent = 'Paste a token to verify.';
+      verifyStatus.textContent = t('js.pasteTokenToVerify');
       return;
     }
     verifyStatus.className = 'status';
-    verifyStatus.textContent = 'Verifying…';
+    verifyStatus.textContent = t('js.verifying');
     verifyOutput.textContent = '';
     const res = await verifyJwt(token, verifyKey.value);
     verifyStatus.className = 'status';
     verifyStatus.textContent = '';
     if (res.ok && res.valid) {
       verifyOutput.className = 'code ok';
-      verifyOutput.textContent = '✓ Signature is valid.';
+      verifyOutput.textContent = t('js.signatureValid');
     } else {
       verifyOutput.className = 'code error';
-      verifyOutput.textContent = (res.ok && !res.valid) ? '✗ Signature is invalid.' : res.reason;
+      verifyOutput.textContent = (res.ok && !res.valid) ? t('js.signatureInvalid') : res.reason;
     }
   }
 
@@ -736,18 +738,18 @@
     const container = $('#history-list');
     container.innerHTML = '';
     if (!all.length) {
-      container.innerHTML = '<div class="empty">No tokens yet. Decoded and generated tokens appear here.</div>';
+      container.innerHTML = '<div class="empty">' + escapeHtml(t('js.noTokensYet')) + '</div>';
       return;
     }
     const q = historyQuery.trim();
     const list = q ? all.filter((item) => historyMatches(item, q)) : all;
     if (!list.length) {
-      container.innerHTML = '<div class="empty">No matching tokens.</div>';
+      container.innerHTML = '<div class="empty">' + escapeHtml(t('js.noMatchingTokens')) + '</div>';
       return;
     }
 
     const pinned = list.filter((item) => item.pinned);
-    if (pinned.length) appendHistoryGroup(container, 'Pinned', pinned);
+    if (pinned.length) appendHistoryGroup(container, t('js.pinned'), pinned);
 
     const rest = list.filter((item) => !item.pinned);
     const groups = [];
@@ -770,8 +772,8 @@
 
   function dayLabel(ts) {
     const key = dayKey(ts);
-    if (key === dayKey(Date.now())) return 'Today';
-    if (key === dayKey(Date.now() - 86400000)) return 'Yesterday';
+    if (key === dayKey(Date.now())) return t('js.today');
+    if (key === dayKey(Date.now() - 86400000)) return t('js.yesterday');
     return key;
   }
 
@@ -806,7 +808,7 @@
 
     const pinBtn = document.createElement('button');
     pinBtn.className = 'btn ghost sm';
-    pinBtn.textContent = item.pinned ? 'Unpin' : 'Pin';
+    pinBtn.textContent = t(item.pinned ? 'js.unpin' : 'js.pin');
     pinBtn.addEventListener('click', async () => {
       const items = await store.get('history', []);
       const found = items.find((t) => t.token === item.token);
@@ -817,7 +819,7 @@
 
     const loadBtn = document.createElement('button');
     loadBtn.className = 'btn ghost sm';
-    loadBtn.textContent = 'Load';
+    loadBtn.textContent = t('js.load');
     loadBtn.addEventListener('click', () => {
       decodeInput.value = item.token;
       goToTab('decode');
@@ -826,13 +828,13 @@
 
     const clearBtn = document.createElement('button');
     clearBtn.className = 'btn ghost sm';
-    clearBtn.textContent = 'Delete';
+    clearBtn.textContent = t('js.delete');
     clearBtn.addEventListener('click', async () => {
       let items = await store.get('history', []);
       items = items.filter((t) => t.token !== item.token);
       await store.set('history', items);
       renderHistory();
-      toast('Token deleted', 'ok');
+      toast(t('js.tokenDeleted'), 'ok');
     });
 
     head.appendChild(main);
@@ -860,7 +862,7 @@
   $('#history-clear').addEventListener('click', async () => {
     await store.set('history', []);
     renderHistory();
-    toast('All tokens deleted', 'ok');
+    toast(t('js.allTokensDeleted'), 'ok');
   });
 
   $('#history-search').addEventListener('input', (e) => {
@@ -870,7 +872,7 @@
 
   $('#history-export').addEventListener('click', async () => {
     const list = await store.get('history', []);
-    if (!list.length) { toast('Nothing to export', 'error'); return; }
+    if (!list.length) { toast(t('js.nothingToExport'), 'error'); return; }
     const payload = { exportedAt: new Date().toISOString(), tokens: list };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -881,7 +883,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('History exported', 'ok');
+    toast(t('js.historyExported'), 'ok');
   });
 
   /* ---------------- STS ---------------- */
@@ -1001,7 +1003,7 @@
     const container = $('#sts-list');
     container.innerHTML = '';
     if (!list.length) {
-      container.innerHTML = '<div class="empty">No STS endpoints. Add one above.</div>';
+      container.innerHTML = '<div class="empty">' + escapeHtml(t('js.noStsEndpointsAdd')) + '</div>';
       return;
     }
     list.forEach((url) => container.appendChild(buildStsItem(url)));
@@ -1031,7 +1033,7 @@
     async function doLoad(force) {
       loaded = true;
       const target = details.querySelector('.sts-meta');
-      target.innerHTML = '<div class="status">Loading…</div>';
+      target.innerHTML = '<div class="status">' + escapeHtml(t('js.loading')) + '</div>';
       const ok = await fetchStsMetadata(url, target, force);
       if (!ok) loaded = false;
     }
@@ -1047,7 +1049,7 @@
     if (!isPreset) {
       const removeBtn = document.createElement('button');
       removeBtn.className = 'btn ghost sm';
-      removeBtn.textContent = 'Delete';
+      removeBtn.textContent = t('js.delete');
       removeBtn.addEventListener('click', () => removeStsEndpoint(url));
       head.appendChild(removeBtn);
     }
@@ -1105,20 +1107,20 @@
       });
 
       let html = '<div class="sts-subcards">';
-      html += '<div class="sts-subcard"><div class="sts-subcard-head">URLs</div>' +
-        '<div class="sts-fields">' + (urlsHtml || '<div class="status">No URL fields.</div>') + '</div></div>';
+      html += '<div class="sts-subcard"><div class="sts-subcard-head">' + escapeHtml(t('js.urls')) + '</div>' +
+        '<div class="sts-fields">' + (urlsHtml || '<div class="status">' + escapeHtml(t('js.noUrlFields')) + '</div>') + '</div></div>';
 
-      html += '<div class="sts-subcard"><div class="sts-subcard-head">Signing keys' +
+      html += '<div class="sts-subcard"><div class="sts-subcard-head">' + escapeHtml(t('js.signingKeys')) +
         '<span class="hcount" data-keys-count>0</span>' +
         '<span class="sts-cache-time" data-keys-time></span>' +
-        '<button class="btn ghost sm sts-keys-refresh" data-keys-refresh type="button">Refresh</button>' +
+        '<button class="btn ghost sm sts-keys-refresh" data-keys-refresh type="button">' + escapeHtml(t('common.refresh')) + '</button>' +
         '</div>' +
-        '<div class="sts-keys">' + (data.jwks_uri ? '<div class="status">Loading signing keys…</div>' : '<div class="status">No jwks_uri in the discovery document.</div>') + '</div></div>';
+        '<div class="sts-keys">' + (data.jwks_uri ? '<div class="status">' + escapeHtml(t('js.loadingSigningKeys')) + '</div>' : '<div class="status">' + escapeHtml(t('js.noJwksUri')) + '</div>') + '</div></div>';
 
-      html += '<div class="sts-subcard sts-raw-card"><div class="sts-subcard-head">Raw metadata' +
+      html += '<div class="sts-subcard sts-raw-card"><div class="sts-subcard-head">' + escapeHtml(t('js.rawMetadata')) +
         '<span class="sts-head-actions">' +
-          '<button class="btn ghost sm" data-raw-toggle>Expand</button>' +
-          '<button class="btn ghost sm" data-raw-open>Open in Browser</button>' +
+          '<button class="btn ghost sm" data-raw-toggle>' + escapeHtml(t('js.expand')) + '</button>' +
+          '<button class="btn ghost sm" data-raw-open>' + escapeHtml(t('js.openInBrowser')) + '</button>' +
         '</span></div>' +
         '<pre class="code sts-raw-json is-hidden">' + escapeHtml(JSON.stringify(data, null, 2)) + '</pre></div>';
       html += '</div>';
@@ -1128,7 +1130,7 @@
       const toggleBtn = target.querySelector('[data-raw-toggle]');
       toggleBtn.addEventListener('click', () => {
         const hidden = rawPre.classList.toggle('is-hidden');
-        toggleBtn.textContent = hidden ? 'Expand' : 'Collapse';
+        toggleBtn.textContent = hidden ? t('js.expand') : t('js.collapse');
       });
       target.querySelector('[data-raw-open]').addEventListener('click', () => {
         if (typeof chrome !== 'undefined' && chrome.tabs) {
@@ -1151,7 +1153,7 @@
       }
       return true;
     } catch (e) {
-      target.innerHTML = '<div class="status error">Failed to load: ' + escapeHtml(e.message) + '</div>';
+      target.innerHTML = '<div class="status error">' + escapeHtml(t('js.failedToLoad', { message: e.message })) + '</div>';
       return false;
     }
   }
@@ -1171,11 +1173,11 @@
       const keys = data.keys || [];
       if (countEl) countEl.textContent = keys.length;
       if (timeEl) {
-        timeEl.textContent = 'Cached at ' + fmtTime(Math.floor(cachedAt / 1000)) + ' ' + tzOffset(cachedAt);
+        timeEl.textContent = t('js.cachedAt', { time: fmtTime(Math.floor(cachedAt / 1000)), offset: tzOffset(cachedAt) });
       }
       await cacheJwks(issuer, keys);
       if (!keys.length) {
-        box.innerHTML = '<div class="status">No keys found.</div>';
+        box.innerHTML = '<div class="status">' + escapeHtml(t('js.noKeysFound')) + '</div>';
         return;
       }
       const list = document.createElement('div');
@@ -1193,7 +1195,7 @@
         head.className = 'sts-key-head';
         head.setAttribute('aria-expanded', 'false');
         head.innerHTML = HISTORY_CARET +
-          '<span class="sk">' + (k.kid ? escapeHtml(k.kid) : '(no kid)') + '</span>' +
+          '<span class="sk">' + (k.kid ? escapeHtml(k.kid) : escapeHtml(t('js.noKid'))) + '</span>' +
           '<span class="sv">' + escapeHtml(keyMeta(k)) + '</span>';
 
         let pem = '';
@@ -1203,7 +1205,7 @@
           const copyBtn = document.createElement('button');
           copyBtn.type = 'button';
           copyBtn.className = 'btn ghost sm sts-key-copy is-hidden';
-          copyBtn.textContent = 'Copy';
+          copyBtn.textContent = t('common.copy');
           copyBtn.addEventListener('click', () => copyText(pem));
 
           const expand = document.createElement('div');
@@ -1236,7 +1238,7 @@
       box.appendChild(list);
     } catch (e) {
       if (timeEl) timeEl.textContent = '';
-      box.innerHTML = '<div class="status error">Failed to load keys: ' + escapeHtml(e.message) + '</div>';
+      box.innerHTML = '<div class="status error">' + escapeHtml(t('js.failedToLoadKeys', { message: e.message })) + '</div>';
     }
   }
 
@@ -1248,8 +1250,8 @@
   let stsCat = 'azure';
 
   const STS_CAT_META = {
-    azure: { label: 'Tenant ID or domain', placeholder: 'common', hint: 'https://login.microsoftonline.com/{tenant}/v2.0/.well-known/openid-configuration' },
-    custom: { label: 'Base URL', placeholder: 'https://login.example.com', hint: '.well-known/openid-configuration is appended automatically.' }
+    azure: { label: 'stsModal.tenantLabel', placeholder: 'stsModal.placeholderCommon', hint: 'https://login.microsoftonline.com/{tenant}/v2.0/.well-known/openid-configuration' },
+    custom: { label: 'stsModal.baseUrl', placeholder: 'stsModal.baseUrlPlaceholder', hint: 'stsModal.baseUrlHint' }
   };
 
   function buildStsUrl() {
@@ -1269,10 +1271,11 @@
 
   function updateStsPreview() {
     const meta = STS_CAT_META[stsCat];
-    stsFieldLabel.textContent = meta.label;
-    stsCatInput.placeholder = meta.placeholder;
+    stsFieldLabel.textContent = t(meta.label);
+    stsCatInput.placeholder = t(meta.placeholder);
     const url = buildStsUrl();
-    stsPreview.textContent = url || meta.hint;
+    const hint = meta.hint.indexOf('http') === 0 ? meta.hint : t(meta.hint);
+    stsPreview.textContent = url || hint;
   }
 
   function setStsCat(cat) {
@@ -1294,12 +1297,12 @@
 
   function submitSts() {
     const url = buildStsUrl();
-    if (!url) { toast('Please enter a valid value', 'error'); return; }
+    if (!url) { toast(t('js.pleaseValidValue'), 'error'); return; }
     try {
       const u = new URL(url);
       if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('bad');
     } catch (e) {
-      toast('Please enter a valid URL', 'error');
+      toast(t('js.pleaseValidUrl'), 'error');
       return;
     }
     addStsEndpoint(url);
@@ -1336,7 +1339,7 @@
     });
     if (!endpoints.length) {
       keysStatus.className = 'status error';
-      keysStatus.textContent = 'No STS endpoints configured. Add one in the STS tab.';
+      keysStatus.textContent = t('js.noStsConfigured');
       return;
     }
     loadKeysForEndpoint(endpoints[0]);
@@ -1348,22 +1351,22 @@
 
   async function loadKeysForEndpoint(configUrl) {
     keysStatus.className = 'status';
-    keysStatus.textContent = 'Loading…';
+    keysStatus.textContent = t('js.loading');
     keysList.innerHTML = '';
     $('#keys-pager').classList.add('is-hidden');
     try {
       const cfg = await fetchJson(configUrl);
-      if (!cfg.jwks_uri) throw new Error('No jwks_uri in the discovery document');
+      if (!cfg.jwks_uri) throw new Error(t('js.noJwksUriError'));
       const jwks = await fetchJson(cfg.jwks_uri);
       const keys = jwks.keys || [];
-      if (!keys.length) throw new Error('No signing keys found');
+      if (!keys.length) throw new Error(t('js.noSigningKeysFound'));
       await cacheJwks(cfg.issuer, keys);
       keysStatus.className = 'status ok';
-      keysStatus.textContent = keys.length + ' key(s) from ' + (cfg.issuer || configUrl);
+      keysStatus.textContent = t('js.keysFrom', { count: keys.length, issuer: cfg.issuer || configUrl });
       renderKeys(keys);
     } catch (e) {
       keysStatus.className = 'status error';
-      keysStatus.textContent = 'Failed to load keys: ' + e.message;
+      keysStatus.textContent = t('js.failedToLoadKeys', { message: e.message });
     }
   }
 
@@ -1385,7 +1388,7 @@
 
       const useBtn = document.createElement('button');
       useBtn.className = 'btn ghost sm key-use';
-      useBtn.textContent = 'Use';
+      useBtn.textContent = t('js.use');
       useBtn.addEventListener('click', async () => {
         try {
           const pem = await jwkToPem(k);
@@ -1393,9 +1396,9 @@
           autoResizeField(verifyKey);
           updateVerifyHeader();
           closeKeysModal();
-          toast('Key loaded into Secret / Public Key', 'ok');
+          toast(t('js.keyLoadedIntoVerifyField'), 'ok');
         } catch (e) {
-          toast('Unable to use key: ' + e.message, 'error');
+          toast(t('js.unableUseKey', { message: e.message }), 'error');
         }
       });
       row.appendChild(useBtn);
@@ -1454,7 +1457,7 @@
       const der = await crypto.subtle.exportKey('spki', key);
       return derToPem(der, 'PUBLIC KEY');
     }
-    throw new Error('Unsupported key type ' + jwk.kty);
+    throw new Error(t('js.unsupportedKeyType', { kty: jwk.kty }));
   }
 
   $('#verify-from-sts').addEventListener('click', openKeysModal);
@@ -1506,7 +1509,7 @@
           break;
         } catch (e) { /* try next curve */ }
       }
-      if (!key) throw new Error('Unsupported EC private key');
+      if (!key) throw new Error(t('js.unsupportedEcPrivateKey'));
     } else {
       key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: { name: 'SHA-256' } }, true, ['sign']);
     }
@@ -1580,12 +1583,12 @@
 
   async function importKeyMaterial(data, alg) {
     data = (data || '').trim();
-    if (!data) throw new Error('Paste a key or secret first');
+    if (!data) throw new Error(t('js.pasteKeyFirst'));
 
     if (data[0] === '{') {
       let jwk;
-      try { jwk = JSON.parse(data); } catch (e) { throw new Error('Invalid JWK JSON'); }
-      if (!jwk || !jwk.kty) throw new Error('Not a JWK (missing kty)');
+      try { jwk = JSON.parse(data); } catch (e) { throw new Error(t('js.invalidJwkJson')); }
+      if (!jwk || !jwk.kty) throw new Error(t('js.notJwk'));
       const kid = jwk.kid || randomKid();
       if (jwk.kty === 'oct') {
         return { type: 'oct', secret: jwk.k || '', alg: /^HS/.test(alg) ? alg : 'HS256', kid };
@@ -1599,7 +1602,7 @@
         const privatePem = jwk.d ? await exportPrivateJwkToPem(jwk, useAlg) : '';
         return { type: jwk.kty === 'RSA' ? 'rsa' : 'ec', publicPem, privatePem, jwk: pubJwk, kid, alg: useAlg };
       }
-      throw new Error('Unsupported JWK kty: ' + jwk.kty);
+      throw new Error(t('js.unsupportedJwkKty', { kty: jwk.kty }));
     }
 
     if (/-----BEGIN [^-]+-----/.test(data)) {
@@ -1621,7 +1624,7 @@
     const list = await getStoredKeys();
     keysStoreEl.innerHTML = '';
     if (!list.length) {
-      keysStoreEl.innerHTML = '<div class="empty">No keys yet. Generate or import one above.</div>';
+      keysStoreEl.innerHTML = '<div class="empty">' + escapeHtml(t('js.noKeysYet')) + '</div>';
       return;
     }
     list.forEach((key) => {
@@ -1655,13 +1658,13 @@
         actions.appendChild(b);
       };
 
-      if (key.type === 'oct' || key.privatePem) addBtn('Encode', () => useKeyInEncode(key));
-      addBtn('Verify', () => useKeyInVerify(key));
-      addBtn('Delete', async () => {
+      if (key.type === 'oct' || key.privatePem) addBtn(t('nav.encode'), () => useKeyInEncode(key));
+      addBtn(t('nav.verify'), () => useKeyInVerify(key));
+      addBtn(t('js.delete'), async () => {
         const rest = (await getStoredKeys()).filter((k) => k.id !== key.id);
         await saveStoredKeys(rest);
         renderKeysStore();
-        toast('Key deleted', 'ok');
+        toast(t('js.keyDeleted'), 'ok');
       });
 
       row.appendChild(head);
@@ -1683,7 +1686,7 @@
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'btn ghost sm sts-key-copy';
-        copyBtn.textContent = 'Copy';
+        copyBtn.textContent = t('common.copy');
         copyBtn.addEventListener('click', () => copyText(value));
         credRow.appendChild(copyBtn);
 
@@ -1700,10 +1703,10 @@
       };
 
       if (key.type === 'oct') {
-        addCred('Secret', key.secret);
+        addCred(t('js.secret'), key.secret);
       } else {
-        addCred('Public key', key.publicPem);
-        addCred('Private key', key.privatePem);
+        addCred(t('js.publicKey'), key.publicPem);
+        addCred(t('js.privateKey'), key.privatePem);
       }
 
       head.addEventListener('click', () => {
@@ -1727,14 +1730,14 @@
     encodeKey.value = key.type === 'oct' ? key.secret : key.privatePem;
     goToTab('encode');
     autoResizeField(encodeKey);
-    toast('Key loaded into Encode', 'ok');
+    toast(t('js.keyLoadedIntoEncode'), 'ok');
   }
 
   function useKeyInVerify(key) {
     verifyKey.value = key.type === 'oct' ? key.secret : key.publicPem;
     goToTab('verify');
     autoResizeField(verifyKey);
-    toast('Key loaded into Verify', 'ok');
+    toast(t('js.keyLoadedIntoVerify'), 'ok');
   }
 
   /* ---- Generate dialog ---- */
@@ -1775,9 +1778,9 @@
   $('#keygen-run').addEventListener('click', async () => {
     const status = $('#keygen-status');
     status.className = 'status';
-    status.textContent = 'Generating…';
+    status.textContent = t('js.generating');
     try {
-      const name = $('#keygen-name').value.trim() || (keygenType === 'oct' ? 'HMAC secret' : keygenType.toUpperCase() + ' key');
+      const name = $('#keygen-name').value.trim() || t(keygenType === 'oct' ? 'js.hmacSecretDefault' : keygenType === 'ec' ? 'js.ecKeyDefault' : 'js.rsaKeyDefault');
       const size = $('#keygen-size').value;
       const material = await generateKeyMaterial(keygenType, size);
       const list = await getStoredKeys();
@@ -1785,10 +1788,10 @@
       await saveStoredKeys(list);
       renderKeysStore();
       keygenCtl.close();
-      toast('Key generated', 'ok');
+      toast(t('js.keyGenerated'), 'ok');
     } catch (e) {
       status.className = 'status error';
-      status.textContent = 'Generation failed: ' + e.message;
+      status.textContent = t('js.generationFailed', { message: e.message });
     }
   });
 
@@ -1811,20 +1814,20 @@
   $('#keyimport-run').addEventListener('click', async () => {
     const status = $('#keyimport-status');
     status.className = 'status';
-    status.textContent = 'Importing…';
+    status.textContent = t('js.importing');
     try {
       const alg = $('#keyimport-alg').value;
       const material = await importKeyMaterial($('#keyimport-data').value, alg);
-      const name = $('#keyimport-name').value.trim() || 'Imported key';
+      const name = $('#keyimport-name').value.trim() || t('js.importedKeyName');
       const list = await getStoredKeys();
       list.unshift(Object.assign({ id: newKeyId(), name, createdAt: Date.now() }, material));
       await saveStoredKeys(list);
       renderKeysStore();
       keyimportCtl.close();
-      toast('Key imported', 'ok');
+      toast(t('js.keyImported'), 'ok');
     } catch (e) {
       status.className = 'status error';
-      status.textContent = 'Import failed: ' + e.message;
+      status.textContent = t('js.importFailed', { message: e.message });
     }
   });
 
@@ -1842,6 +1845,21 @@
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' +
     'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.' +
     'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+
+  /* ---------------- language switch ---------------- */
+  document.addEventListener('jwt-lang-change', () => {
+    updateStsPreview();
+    if (decodeInput.value.trim()) runDecode();
+    if (verifyToken.value.trim()) {
+      updateVerifyHeader();
+      if (verifyOutput.textContent) runVerification();
+    } else {
+      updateVerifyHeader();
+    }
+    renderHistory();
+    renderSts();
+    renderKeysStore();
+  });
 
   /* ---------------- init ---------------- */
   function init() {
